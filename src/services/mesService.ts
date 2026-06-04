@@ -3,17 +3,17 @@ import type { Categoria, Mes, TipoGasto } from '../types/database'
 import { mapRowNumbers, mesAnteriorISO } from '../utils/calculations'
 
 function mapMes(row: Record<string, unknown>): Mes {
-  return mapRowNumbers(row as Mes, [
+  return mapRowNumbers(row as unknown as Mes, [
     'ingreso_estimado',
     'meta_preahorro_porcentaje',
-  ]) as Mes
+  ])
 }
 
 function mapCategoria(row: Record<string, unknown>): Categoria {
-  return mapRowNumbers(row as Categoria, [
+  return mapRowNumbers(row as unknown as Categoria, [
     'monto_presupuestado',
     'monto_gastado_real',
-  ]) as Categoria
+  ])
 }
 
 export async function fetchMesPorFecha(mesAño: string): Promise<Mes | null> {

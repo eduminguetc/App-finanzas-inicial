@@ -1,4 +1,4 @@
-import type { Categoria, Mes, Transaccion } from '../types/database'
+import type { Categoria, Mes } from '../types/database'
 
 export function toNumber(value: number | string | null | undefined): number {
   if (value == null) return 0
@@ -89,14 +89,14 @@ export function etiquetaMes(fechaMes: string): string {
   return d.toLocaleDateString('es-ES', { month: 'long', year: 'numeric' })
 }
 
-export function mapRowNumbers<T extends Record<string, unknown>>(
+export function mapRowNumbers<T extends object>(
   row: T,
   numericKeys: (keyof T)[]
 ): T {
   const out = { ...row }
   for (const key of numericKeys) {
     if (key in out && out[key] != null) {
-      ;(out as Record<string, unknown>)[key as string] = toNumber(
+      ;(out as Record<keyof T, unknown>)[key] = toNumber(
         out[key] as number | string
       )
     }

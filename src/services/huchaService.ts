@@ -3,10 +3,10 @@ import type { HuchaProyecto } from '../types/database'
 import { mapRowNumbers } from '../utils/calculations'
 
 function mapHucha(row: Record<string, unknown>): HuchaProyecto {
-  return mapRowNumbers(row as HuchaProyecto, [
+  return mapRowNumbers(row as unknown as HuchaProyecto, [
     'monto_objetivo',
     'monto_acumulado',
-  ]) as HuchaProyecto
+  ])
 }
 
 export async function fetchHuchas(): Promise<HuchaProyecto[]> {

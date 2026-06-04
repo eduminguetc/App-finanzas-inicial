@@ -4,7 +4,7 @@ import { mapRowNumbers, toNumber } from '../utils/calculations'
 import { actualizarCategoria } from './mesService'
 
 function mapTransaccion(row: Record<string, unknown>): Transaccion {
-  return mapRowNumbers(row as Transaccion, ['monto']) as Transaccion
+  return mapRowNumbers(row as unknown as Transaccion, ['monto'])
 }
 
 export async function registrarGastoHormiga(input: {
