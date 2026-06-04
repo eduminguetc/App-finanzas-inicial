@@ -6,6 +6,7 @@ import { DineroDisponibleCard } from '../components/dashboard/DineroDisponibleCa
 import { GastoHormigaModal } from '../components/dashboard/GastoHormigaModal'
 import { Button } from '../components/ui/Button'
 import { Card } from '../components/ui/Card'
+import { hintForSupabaseError } from '../lib/supabaseErrors'
 import { etiquetaMes } from '../utils/calculations'
 
 export function DiaADiaView() {
@@ -34,9 +35,17 @@ export function DiaADiaView() {
   }
 
   if (error) {
+    const hint = hintForSupabaseError(error)
     return (
       <Card>
-        <p className="text-rose-600">{error}</p>
+        <p className="font-medium text-rose-600">{error}</p>
+        {hint && (
+          <p className="mt-2 text-sm text-slate-600">{hint}</p>
+        )}
+        <p className="mt-3 text-xs text-slate-500">
+          Si funciona en local pero no en Vercel, revisa las variables de entorno en
+          el dashboard de Vercel y que el SQL de migración esté ejecutado en Supabase.
+        </p>
         <Button className="mt-3" variant="secondary" onClick={() => void refetch()}>
           Reintentar
         </Button>

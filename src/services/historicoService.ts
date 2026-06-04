@@ -1,4 +1,5 @@
 import { requireSupabase } from '../lib/supabase'
+import { throwIfSupabaseError } from '../lib/supabaseErrors'
 import type { MesResumenHistorico } from '../types/database'
 import { toNumber } from '../utils/calculations'
 import { fetchMesesCerrados } from './mesService'
@@ -14,7 +15,7 @@ export async function fetchResumenHistorico(): Promise<MesResumenHistorico[]> {
       .select('monto_presupuestado, monto_gastado_real')
       .eq('mes_id', mes.id)
 
-    if (error) throw error
+    throwIfSupabaseError(error)
 
     const presupuestado = (cats ?? []).reduce(
       (a, c) => a + toNumber(c.monto_presupuestado),

@@ -1,4 +1,5 @@
 import { requireSupabase } from '../lib/supabase'
+import { throwIfSupabaseError } from '../lib/supabaseErrors'
 import type { Categoria, Mes, TipoGasto } from '../types/database'
 import { mapRowNumbers, mesAnteriorISO } from '../utils/calculations'
 
@@ -23,7 +24,7 @@ export async function fetchMesPorFecha(mesAño: string): Promise<Mes | null> {
     .eq('mes_año', mesAño)
     .maybeSingle()
 
-  if (error) throw error
+  throwIfSupabaseError(error)
   return data ? mapMes(data) : null
 }
 
@@ -37,7 +38,7 @@ export async function fetchMesesCerrados(): Promise<Mes[]> {
     .lt('mes_año', inicioMes)
     .order('mes_año', { ascending: false })
 
-  if (error) throw error
+  throwIfSupabaseError(error)
   return (data ?? []).map(mapMes)
 }
 
@@ -52,7 +53,7 @@ export async function crearMes(input: {
     .select()
     .single()
 
-  if (error) throw error
+  throwIfSupabaseError(error)
   return mapMes(data)
 }
 
@@ -67,7 +68,7 @@ export async function actualizarMes(
     .select()
     .single()
 
-  if (error) throw error
+  throwIfSupabaseError(error)
   return mapMes(data)
 }
 
@@ -78,7 +79,7 @@ export async function fetchCategoriasPorMes(mesId: string): Promise<Categoria[]>
     .eq('mes_id', mesId)
     .order('nombre')
 
-  if (error) throw error
+  throwIfSupabaseError(error)
   return (data ?? []).map(mapCategoria)
 }
 
@@ -98,7 +99,7 @@ export async function crearCategoria(input: {
     .select()
     .single()
 
-  if (error) throw error
+  throwIfSupabaseError(error)
   return mapCategoria(data)
 }
 
@@ -115,7 +116,7 @@ export async function actualizarCategoria(
     .select()
     .single()
 
-  if (error) throw error
+  throwIfSupabaseError(error)
   return mapCategoria(data)
 }
 
@@ -160,7 +161,7 @@ export async function abrirNuevoMesDia1(input: {
         .insert(inserts)
         .select()
 
-      if (error) throw error
+      throwIfSupabaseError(error)
       categorias = (data ?? []).map(mapCategoria)
     }
   }

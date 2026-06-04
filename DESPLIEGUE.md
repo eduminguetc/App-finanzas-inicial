@@ -24,6 +24,7 @@ La app **no guarda datos en el móvil**: todo va a Supabase en la nube.
 1. Entra en https://supabase.com y crea una cuenta / proyecto nuevo.  
 2. En el proyecto: **SQL Editor** → **New query**.  
 3. Copia y ejecuta todo el archivo `supabase/migrations/001_initial_schema.sql`.  
+   - Si aparece `type "tipo_gasto" already exists`, **no pasa nada**: vuelve a ejecutar el mismo archivo (ya es idempotente) o comprueba en **Table Editor** que existan `meses`, `categorias`, `transacciones` y `huchas_proyectos`.  
 4. Ve a **Project Settings → API** y anota:
    - **Project URL** → será `VITE_SUPABASE_URL`
    - **anon public** key → será `VITE_SUPABASE_ANON_KEY`
@@ -142,6 +143,7 @@ La migración actual permite leer/escribir a **cualquiera** que tenga la URL y l
 |---------|----------|
 | Pantalla “Supabase no configurado” | Faltan variables en Vercel/Pages o en `.env` local |
 | Error al guardar gastos | Revisa que ejecutaste el SQL de migración |
+| `tipo_gasto already exists` | Ejecuta de nuevo `001_initial_schema.sql` (versión actual) o verifica tablas en Table Editor |
 | GitHub Pages en blanco | Falta `VITE_BASE_PATH=/nombre-repo/` |
 | `npm` no reconocido | Instala Node y reinicia la terminal |
 

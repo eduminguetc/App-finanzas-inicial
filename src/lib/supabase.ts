@@ -1,7 +1,19 @@
 import { createClient } from '@supabase/supabase-js'
 
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL
-const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY
+/** Quita espacios, retornos de carro (Windows) y /rest/v1 si se pegó la URL completa. */
+export function normalizeEnv(value: string | undefined): string | undefined {
+  if (value == null || value === '') return undefined
+  return value.replace(/\r/g, '').trim()
+}
+
+export function normalizeSupabaseUrl(url: string | undefined): string | undefined {
+  const clean = normalizeEnv(url)
+  if (!clean) return undefined
+  return clean.replace(/\/+$/, '').replace(/\/rest\/v1$/i, '')
+}
+
+const supabaseUrl = normalizeSupabaseUrl(import.meta.env.VITE_SUPABASE_URL)
+const supabaseAnonKey = normalizeEnv(import.meta.env.VITE_SUPABASE_ANON_KEY)
 
 export const isSupabaseConfigured = Boolean(supabaseUrl && supabaseAnonKey)
 

@@ -1,4 +1,5 @@
 import { requireSupabase } from '../lib/supabase'
+import { throwIfSupabaseError } from '../lib/supabaseErrors'
 import type { HuchaProyecto } from '../types/database'
 import { mapRowNumbers } from '../utils/calculations'
 
@@ -15,7 +16,7 @@ export async function fetchHuchas(): Promise<HuchaProyecto[]> {
     .select('*')
     .order('nombre')
 
-  if (error) throw error
+  throwIfSupabaseError(error)
   return (data ?? []).map(mapHucha)
 }
 
@@ -29,7 +30,7 @@ export async function crearHucha(input: {
     .select()
     .single()
 
-  if (error) throw error
+  throwIfSupabaseError(error)
   return mapHucha(data)
 }
 
@@ -44,6 +45,6 @@ export async function actualizarHucha(
     .select()
     .single()
 
-  if (error) throw error
+  throwIfSupabaseError(error)
   return mapHucha(data)
 }

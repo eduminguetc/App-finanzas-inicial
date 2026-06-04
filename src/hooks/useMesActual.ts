@@ -10,6 +10,7 @@ import {
   fetchMesPorFecha,
 } from '../services/mesService'
 import type { TipoGasto } from '../types/database'
+import { getErrorMessage } from '../lib/supabaseErrors'
 
 interface UseMesActualState {
   mes: Mes | null
@@ -63,7 +64,7 @@ export function useMesActual(
       }
       setMes(m)
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Error al cargar el mes')
+      setError(getErrorMessage(e, 'Error al cargar el mes'))
     } finally {
       setLoading(false)
     }

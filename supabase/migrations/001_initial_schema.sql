@@ -1,12 +1,16 @@
--- Tipos enum
-CREATE TYPE tipo_gasto AS ENUM (
-  'fijo_automatico',
-  'variable_diario',
-  'suministro_promedio'
-);
+-- Migración inicial (idempotente: se puede ejecutar más de una vez sin error)
 
--- Meses
-CREATE TABLE meses (
+DO $$ BEGIN
+  CREATE TYPE tipo_gasto AS ENUM (
+    'fijo_automatico',
+    'variable_diario',
+    'suministro_promedio'
+  );
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END $$;
+
+CREATE TABLE IF NOT EXISTS meses (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   mes_año DATE NOT NULL UNIQUE,
   ingreso_estimado NUMERIC(12, 2) NOT NULL DEFAULT 0,
@@ -14,8 +18,7 @@ CREATE TABLE meses (
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
--- Categorías por mes
-CREATE TABLE categorias (
+CREATE TABLE IF NOT EXISTS categorias (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   mes_id UUID NOT NULL REFERENCES meses(id) ON DELETE CASCADE,
   nombre TEXT NOT NULL,
@@ -26,11 +29,10 @@ CREATE TABLE categorias (
   UNIQUE (mes_id, nombre)
 );
 
-CREATE INDEX idx_categorias_mes_id ON categorias(mes_id);
-CREATE INDEX idx_categorias_tipo ON categorias(tipo_gasto);
+CREATE INDEX IF NOT EXISTS idx_categorias_mes_id ON categorias(mes_id);
+CREATE INDEX IF NOT EXISTS idx_categorias_tipo ON categorias(tipo_gasto);
 
--- Transacciones (gastos hormiga y ajustes)
-CREATE TABLE transacciones (
+CREATE TABLE IF NOT EXISTS transacciones (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   categoria_id UUID NOT NULL REFERENCES categorias(id) ON DELETE CASCADE,
   titulo TEXT NOT NULL,
@@ -40,11 +42,10 @@ CREATE TABLE transacciones (
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
-CREATE INDEX idx_transacciones_categoria ON transacciones(categoria_id);
-CREATE INDEX idx_transacciones_fecha ON transacciones(fecha);
+CREATE INDEX IF NOT EXISTS idx_transacciones_categoria ON transacciones(categoria_id);
+CREATE INDEX IF NOT EXISTS idx_transacciones_fecha ON transacciones(fecha);
 
--- Huchas / proyectos de ahorro
-CREATE TABLE huchas_proyectos (
+CREATE TABLE IF NOT EXISTS huchas_proyectos (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   nombre TEXT NOT NULL,
   monto_objetivo NUMERIC(12, 2) NOT NULL DEFAULT 0,
@@ -52,13 +53,19 @@ CREATE TABLE huchas_proyectos (
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
--- RLS básico (ajustar políticas según auth)
 ALTER TABLE meses ENABLE ROW LEVEL SECURITY;
 ALTER TABLE categorias ENABLE ROW LEVEL SECURITY;
 ALTER TABLE transacciones ENABLE ROW LEVEL SECURITY;
 ALTER TABLE huchas_proyectos ENABLE ROW LEVEL SECURITY;
 
+DROP POLICY IF EXISTS "allow_all_meses" ON meses;
 CREATE POLICY "allow_all_meses" ON meses FOR ALL USING (true) WITH CHECK (true);
+
+DROP POLICY IF EXISTS "allow_all_categorias" ON categorias;
 CREATE POLICY "allow_all_categorias" ON categorias FOR ALL USING (true) WITH CHECK (true);
+
+DROP POLICY IF EXISTS "allow_all_transacciones" ON transacciones;
 CREATE POLICY "allow_all_transacciones" ON transacciones FOR ALL USING (true) WITH CHECK (true);
+
+DROP POLICY IF EXISTS "allow_all_huchas" ON huchas_proyectos;
 CREATE POLICY "allow_all_huchas" ON huchas_proyectos FOR ALL USING (true) WITH CHECK (true);

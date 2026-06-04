@@ -1,4 +1,5 @@
 import { requireSupabase } from '../lib/supabase'
+import { throwIfSupabaseError } from '../lib/supabaseErrors'
 import type { Categoria, Transaccion } from '../types/database'
 import { mapRowNumbers, toNumber } from '../utils/calculations'
 import { actualizarCategoria } from './mesService'
@@ -27,7 +28,7 @@ export async function registrarGastoHormiga(input: {
     .select()
     .single()
 
-  if (txError) throw txError
+  throwIfSupabaseError(txError)
 
   const { data: cat, error: catError } = await supabase
     .from('categorias')
@@ -35,7 +36,7 @@ export async function registrarGastoHormiga(input: {
     .eq('id', input.categoria_id)
     .single()
 
-  if (catError) throw catError
+  throwIfSupabaseError(catError)
 
   const nuevoReal =
     toNumber(cat.monto_gastado_real) + toNumber(input.monto)
@@ -65,7 +66,7 @@ export async function registrarAjusteFactura(input: {
     .select()
     .single()
 
-  if (txError) throw txError
+  throwIfSupabaseError(txError)
 
   const { data: cat, error: catError } = await supabase
     .from('categorias')
@@ -73,7 +74,7 @@ export async function registrarAjusteFactura(input: {
     .eq('id', input.categoria_id)
     .single()
 
-  if (catError) throw catError
+  throwIfSupabaseError(catError)
 
   const nuevoReal =
     toNumber(cat.monto_gastado_real) + toNumber(input.monto)
